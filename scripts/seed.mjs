@@ -1,12 +1,12 @@
 // Loads the dataset into Postgres. Safe to run again.
 // Run: node --env-file=.env.local scripts/seed.mjs
 import { readFile } from "node:fs/promises";
-import pg from "pg";
+import { Client } from "@neondatabase/serverless";
 
 const load = async (name) =>
   readFile(new URL(`../data/${name}.json`, import.meta.url), "utf8");
 
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 
 try {
