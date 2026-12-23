@@ -93,7 +93,7 @@ export const publicCart = ({ rows, total }: { rows: any[]; total: number }) => (
   total,
 });
 
-function etaMinutes(user: User, rows: any[]) {
+export function etaMinutes(user: User, rows: any[]) {
   const rad = (x: number) => (x * Math.PI) / 180;
   const { lat, lng } = rows[0];
   const a =
