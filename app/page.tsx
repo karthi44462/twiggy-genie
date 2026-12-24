@@ -1,69 +1,156 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
+
+type Line = { who: "you" | "genie" | "tool"; text: string };
+type Cart = { restaurant: string | null; items: { dish_id: string; name: string; price: number; qty: number }[]; total: number };
+
+const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+const box = "border rounded px-3 py-2 bg-transparent";
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+  const [token, setToken] = useState("");
+  const [profile, setProfile] = useState({ diet: "veg", allergens: "", city: "Bengaluru", budget: "500" });
+  const [lines, setLines] = useState<Line[]>([]);
+  const [history, setHistory] = useState<object[]>([]);
+  const [pending, setPending] = useState<{ total: number; eta: number } | null>(null);
+  const [cart, setCart] = useState<Cart | null>(null);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => setToken(localStorage.getItem("token") ?? ""), []);
+
+  async function start() {
+    setError("");
+    const response = await fetch("/api/eval/token", {
+      method: "POST",
+      body: JSON.stringify({
+        diet: profile.diet, city: profile.city, budget: Number(profile.budget),
+        allergens: profile.allergens.split(",").map((a) => a.trim()).filter(Boolean),
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) return setError(data.error);
+    localStorage.setItem("token", data.token);
+    setToken(data.token);
+  }
+
+  function reset() {
+    localStorage.removeItem("token");
+    setToken(""); setLines([]); setHistory([]); setPending(null); setCart(null); setError("");
+  }
+
+  async function send(text: string) {
+    if (!text.trim() || busy) return;
+    setBusy(true); setError(""); setInput("");
+    setLines((l) => [...l, { who: "you", text }]);
+    const messages = [...history, { role: "user", content: text }];
+    let replying = false;
+
+    function show(event: any) {
+      if (event.type === "text") {
+        const first = !replying;
+        replying = true;
+        setLines((l) => first
+          ? [...l, { who: "genie", text: event.delta }]
+          : [...l.slice(0, -1), { who: "genie", text: l[l.length - 1].text + event.delta }]);
+      } else if (event.type === "tool") {
+        replying = false;
+        setLines((l) => [...l, { who: "tool", text: `${event.name} ${JSON.stringify(event.args)}` }]);
+      } else if (event.type === "result" && !event.ok) {
+        setLines((l) => [...l, { who: "tool", text: `blocked: ${event.text}` }]);
+      } else if (event.type === "cart") setCart(event.cart);
+      else if (event.type === "state") { setHistory(event.history); setPending(event.pending); }
+      else if (event.type === "error") setError(event.message);
+    }
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ messages, pending }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split("\n");
+        buffer = parts.pop()!;
+        parts.filter(Boolean).forEach((p) => show(JSON.parse(p)));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong");
+    }
+    setBusy(false);
+  }
+
+  if (!token)
+    return (
+      <main className="mx-auto max-w-sm p-6 flex flex-col gap-3">
+        <h1 className="text-2xl font-bold">Twiggy Genie</h1>
+        <label>Diet
+          <select className={`${box} w-full`} value={profile.diet} onChange={(e) => setProfile({ ...profile, diet: e.target.value })}>
+            {["veg", "jain", "eggetarian", "nonveg"].map((d) => <option key={d} className="text-black">{d}</option>)}
+          </select>
+        </label>
+        <label>City
+          <select className={`${box} w-full`} value={profile.city} onChange={(e) => setProfile({ ...profile, city: e.target.value })}>
+            {CITIES.map((c) => <option key={c} className="text-black">{c}</option>)}
+          </select>
+        </label>
+        <label>Allergies (comma separated)
+          <input className={`${box} w-full`} placeholder="peanut, dairy" value={profile.allergens} onChange={(e) => setProfile({ ...profile, allergens: e.target.value })} />
+        </label>
+        <label>Budget (Rs)
+          <input className={`${box} w-full`} type="number" value={profile.budget} onChange={(e) => setProfile({ ...profile, budget: e.target.value })} />
+        </label>
+        <button className={box} onClick={start}>Start chatting</button>
+        {error && <p className="text-red-500">{error}</p>}
       </main>
-    </div>
+    );
+
+  return (
+    <main className="mx-auto max-w-4xl p-4 grid gap-4 md:grid-cols-[1fr_280px]">
+      <section className="flex flex-col gap-2">
+        <header className="flex justify-between">
+          <h1 className="text-2xl font-bold">Twiggy Genie</h1>
+          <button className="underline" onClick={reset}>Change profile</button>
+        </header>
+        {lines.map((line, i) => (
+          <p key={i} className={line.who === "tool" ? "text-xs font-mono opacity-60 break-all"
+            : `whitespace-pre-wrap rounded p-2 ${line.who === "you" ? "border" : ""}`}>
+            {line.who === "tool" ? "tool: " : line.who === "you" ? "You: " : "Genie: "}{line.text}
+          </p>
+        ))}
+        {busy && <p className="opacity-60">Working...</p>}
+        {error && <p className="text-red-500">{error}</p>}
+        <div className="flex gap-2">
+          <input className={`${box} flex-1`} value={input} placeholder="Something spicy under 300"
+            onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)} />
+          <button className={box} disabled={busy} onClick={() => send(input)}>Send</button>
+        </div>
+      </section>
+      <aside className="border rounded p-3 h-fit">
+        <h2 className="font-bold">Cart</h2>
+        {!cart?.items.length && <p className="opacity-60">Empty</p>}
+        {cart?.restaurant && <p>{cart.restaurant}</p>}
+        {cart?.items.map((item) => (
+          <p key={item.dish_id} className="flex justify-between">
+            <span>{item.qty} x {item.name}</span><span>Rs {item.qty * item.price}</span>
+          </p>
+        ))}
+        {!!cart?.items.length && <p className="font-bold">Total: Rs {cart.total}</p>}
+        {pending && (
+          <div className="mt-3 flex flex-col gap-2">
+            <p>Ready to order: Rs {pending.total}, about {pending.eta} min.</p>
+            <button className={box} disabled={busy} onClick={() => send("yes")}>Confirm order</button>
+          </div>
+        )}
+      </aside>
+    </main>
   );
 }
