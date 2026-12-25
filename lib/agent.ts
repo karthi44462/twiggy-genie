@@ -56,7 +56,8 @@ async function askModel(messages: object[], tools: object[], send: Send) {
   const response = await fetch(URL_, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.LLM_API_KEY}` },
-    body: JSON.stringify({ model: MODEL, messages, tools, stream: true, temperature: 0.2 }),
+    body: JSON.stringify({ model: MODEL, messages, tools, stream: true, temperature: 0.2,
+                           stream_options: { include_usage: true } }),
   });
   if (!response.ok || !response.body) {
     console.error("LLM error", response.status, await response.text());
@@ -74,7 +75,10 @@ async function askModel(messages: object[], tools: object[], send: Send) {
     buffer = lines.pop()!;
     for (const line of lines) {
       if (!line.startsWith("data:") || line.includes("[DONE]")) continue;
-      const delta = JSON.parse(line.slice(5)).choices?.[0]?.delta;
+      const event = JSON.parse(line.slice(5)); if (event.error) throw new Error(event.error.message);
+      // Token counts are used by the eval script to report cost
+      if (event.usage) send({ type: "usage", input: event.usage.prompt_tokens, output: event.usage.completion_tokens });
+      const delta = event.choices?.[0]?.delta;
       if (delta?.content) {
         content += delta.content;
         send({ type: "text", delta: delta.content });
@@ -137,7 +141,7 @@ export async function runAgent(baseUser: User, history: Message[], pending: Pend
 
   const tools = (await mcp.listTools()).tools
     .filter((t) => t.name !== "place_order")
-    .map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema } }));
+    .map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: allowNull(t.inputSchema) } }));
 
   const messages = [...history];
   let next: Pending = null;
@@ -167,4 +171,13 @@ export async function runAgent(baseUser: User, history: Message[], pending: Pend
   }
   send({ type: "text", delta: "I could not finish that. Please try saying it more simply." });
   return finish(messages, next);
+}
+
+
+
+// Some models send null for optional fields, so the schema sent to them allows it
+function allowNull(schema: any) {
+  const properties = Object.fromEntries(Object.entries(schema.properties ?? {}).map(([key, p]: [string, any]) =>
+    [key, schema.required?.includes(key) || typeof p.type !== "string" ? p : { ...p, type: [p.type, "null"] }]));
+  return { ...schema, properties };
 }

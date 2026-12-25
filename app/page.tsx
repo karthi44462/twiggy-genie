@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import Account, { box } from "./account";
 
 type Line = { who: "you" | "genie" | "tool"; text: string };
 type Cart = { restaurant: string | null; items: { dish_id: string; name: string; price: number; qty: number }[]; total: number };
 
-const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
-const box = "border rounded px-3 py-2 bg-transparent";
-
 export default function Home() {
   const [token, setToken] = useState("");
-  const [profile, setProfile] = useState({ diet: "veg", allergens: "", city: "Bengaluru", budget: "500" });
+  const [editing, setEditing] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [history, setHistory] = useState<object[]>([]);
   const [pending, setPending] = useState<{ total: number; eta: number } | null>(null);
@@ -19,21 +17,6 @@ export default function Home() {
   const [error, setError] = useState("");
 
   useEffect(() => setToken(localStorage.getItem("token") ?? ""), []);
-
-  async function start() {
-    setError("");
-    const response = await fetch("/api/eval/token", {
-      method: "POST",
-      body: JSON.stringify({
-        diet: profile.diet, city: profile.city, budget: Number(profile.budget),
-        allergens: profile.allergens.split(",").map((a) => a.trim()).filter(Boolean),
-      }),
-    });
-    const data = await response.json();
-    if (!response.ok) return setError(data.error);
-    localStorage.setItem("token", data.token);
-    setToken(data.token);
-  }
 
   function reset() {
     localStorage.removeItem("token");
@@ -89,36 +72,18 @@ export default function Home() {
   }
 
   if (!token)
-    return (
-      <main className="mx-auto max-w-sm p-6 flex flex-col gap-3">
-        <h1 className="text-2xl font-bold">Twiggy Genie</h1>
-        <label>Diet
-          <select className={`${box} w-full`} value={profile.diet} onChange={(e) => setProfile({ ...profile, diet: e.target.value })}>
-            {["veg", "jain", "eggetarian", "nonveg"].map((d) => <option key={d} className="text-black">{d}</option>)}
-          </select>
-        </label>
-        <label>City
-          <select className={`${box} w-full`} value={profile.city} onChange={(e) => setProfile({ ...profile, city: e.target.value })}>
-            {CITIES.map((c) => <option key={c} className="text-black">{c}</option>)}
-          </select>
-        </label>
-        <label>Allergies (comma separated)
-          <input className={`${box} w-full`} placeholder="peanut, dairy" value={profile.allergens} onChange={(e) => setProfile({ ...profile, allergens: e.target.value })} />
-        </label>
-        <label>Budget (Rs)
-          <input className={`${box} w-full`} type="number" value={profile.budget} onChange={(e) => setProfile({ ...profile, budget: e.target.value })} />
-        </label>
-        <button className={box} onClick={start}>Start chatting</button>
-        {error && <p className="text-red-500">{error}</p>}
-      </main>
-    );
+    return <Account onDone={(t) => { localStorage.setItem("token", t!); setToken(t!); }} />;
+  if (editing) return <Account token={token} onDone={() => setEditing(false)} />;
 
   return (
     <main className="mx-auto max-w-4xl p-4 grid gap-4 md:grid-cols-[1fr_280px]">
       <section className="flex flex-col gap-2">
         <header className="flex justify-between">
           <h1 className="text-2xl font-bold">Twiggy Genie</h1>
-          <button className="underline" onClick={reset}>Change profile</button>
+          <div className="flex gap-3">
+            <button className="underline" onClick={() => setEditing(true)}>Profile</button>
+            <button className="underline" onClick={reset}>Log out</button>
+          </div>
         </header>
         {lines.map((line, i) => (
           <p key={i} className={line.who === "tool" ? "text-xs font-mono opacity-60 break-all"
