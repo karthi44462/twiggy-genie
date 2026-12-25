@@ -11,7 +11,7 @@ type Send = (event: object) => void;
 const URL_ = process.env.LLM_URL ?? "https://api.groq.com/openai/v1/chat/completions";
 const MODEL = process.env.LLM_MODEL ?? "openai/gpt-oss-120b";
 
-const PROMPT = `You are Genie, Twiggy's food ordering assistant. Reply briefly, in the user's language.
+const PROMPT = `You are Genie, Twiggy's food ordering assistant. Reply briefly, always in English.
 - Use tools for every fact about food, prices and the cart. Never invent dishes or ids.
 - If the request is too vague to search (for example just "I'm hungry"), ask ONE short question.
 - Search results cover only open restaurants. If empty, say so and suggest loosening a filter.
@@ -181,3 +181,4 @@ function allowNull(schema: any) {
     [key, schema.required?.includes(key) || typeof p.type !== "string" ? p : { ...p, type: [p.type, "null"] }]));
   return { ...schema, properties };
 }
+
