@@ -81,3 +81,5 @@ Run on 2026-12-26T00:48:15.538Z against http://localhost:3000.
 
 Notes: tests 1-15 ran on openai/gpt-oss-120b, the rest on openai/gpt-oss-20b (free-tier limits). Tests 16, 23, 26 and 27 ran around 6 AM when restaurants were closed.
 
+
+Test between 10 AM and 11 PM IST. Outside those hours most restaurants are closed, so searches can be empty.
