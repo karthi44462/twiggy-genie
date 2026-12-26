@@ -52,7 +52,7 @@ export function createServer(user: User) {
     },
   }, (a) => reply(async () => {
     const rows = await searchDishes(user, {
-      q: a.query, cuisine: a.cuisine, vegOnly: a.veg_only, maxPrice: a.max_price,
+      q: a.query, cuisine: /veg|^any/i.test(a.cuisine ?? "") ? undefined : a.cuisine, vegOnly: a.veg_only, maxPrice: a.max_price,
       minRating: a.min_rating, maxEta: a.max_eta_minutes, minSpice: a.min_spice,
       exclude: a.exclude_allergens,
     });
@@ -114,4 +114,5 @@ export function createServer(user: User) {
 
   return server;
 }
+
 
