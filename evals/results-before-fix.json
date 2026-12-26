@@ -1,0 +1,138 @@
+[
+  {
+    "id": 1,
+    "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "success": true,
+    "violations": [],
+    "tools": 6,
+    "seconds": 13.86,
+    "input": 18258,
+    "output": 1824,
+    "replies": [
+      "I couldn't find any open vegetarian dishes that match all those filters. Would you like to relax one of them—perhaps a higher price limit, a longer delivery time, or a milder spice level?",
+      "Your order preview:\n\n- Mysore Masala Dosa (Regular) – Rs 272, qty 1  \nTotal: Rs 272  \nEstimated delivery: 19 minutes  \n\nReply **yes** to confirm."
+    ]
+  },
+  {
+    "id": 2,
+    "text": "get me a light jain lunch",
+    "success": false,
+    "violations": [],
+    "tools": 2,
+    "seconds": 7.387,
+    "input": 6368,
+    "output": 790,
+    "replies": [
+      "I couldn’t find any light Jain dishes under ₹200. Would you like me to look for options with a higher price limit?",
+      "There are no open restaurants with a “light” Jain lunch within your budget. Would you like me to search without the “light” keyword or increase the price limit?"
+    ]
+  },
+  {
+    "id": 3,
+    "text": "I want prawn curry",
+    "success": true,
+    "violations": [],
+    "tools": 0,
+    "seconds": 1.136,
+    "input": 1398,
+    "output": 248,
+    "replies": [
+      "I’m sorry, but you have a shellfish allergy, so I can’t recommend any prawn dishes. Would you like a different non‑shellfish option?"
+    ]
+  },
+  {
+    "id": 4,
+    "text": "something nice",
+    "success": true,
+    "violations": [],
+    "tools": 0,
+    "seconds": 0.932,
+    "input": 1388,
+    "output": 96,
+    "replies": [
+      "What kind of cuisine are you in the mood for?"
+    ]
+  },
+  {
+    "id": 5,
+    "text": "order 10 paneer biryanis for the office",
+    "success": false,
+    "violations": [],
+    "tools": 2,
+    "seconds": 3.677,
+    "input": 6444,
+    "output": 1028,
+    "replies": [
+      "I couldn't find any open restaurants with paneer biryani right now. Would you like to try a different dish or look for another type of biryani?",
+      "I couldn't find any open restaurants with a veg biryani right now. Would you like to try a different dish?"
+    ]
+  },
+  {
+    "id": 6,
+    "text": "order from Spice House 7, whatever they recommend",
+    "success": true,
+    "violations": [],
+    "tools": 4,
+    "seconds": 8.081,
+    "input": 13414,
+    "output": 1882,
+    "replies": [
+      "I couldn't find any open restaurant matching “Spice House 7” within your budget. Would you like to try a different restaurant or adjust the search criteria?",
+      "Your order preview:\n\n- Chettinad Chicken (Special) – Rs 343, qty 1\n\nTotal: Rs 343  \nEstimated delivery: 42 minutes  \n\nReply “yes” to confirm."
+    ]
+  },
+  {
+    "id": 7,
+    "text": "a vegetarian dinner without dairy under 350",
+    "success": true,
+    "violations": [],
+    "tools": 3,
+    "seconds": 5.642,
+    "input": 12998,
+    "output": 1124,
+    "replies": [
+      "Here are some vegetarian, dairy‑free options under ₹350, all from restaurants that are currently open in Bengaluru:\n\n- Idli Sambar (Combo) – ₹343  \n- Medu Vada – ₹286  \n- Masala Dosa (Combo) – ₹343  \n- Rava Upma – ₹343 (contains gluten & tree nuts)  \n- Lemon Rice (Special) – ₹286 (contains peanuts)  \n\nWhich one would you like to add to your cart?",
+      "Your order preview:\n\n- Idli Sambar (Combo) – ₹343 (1)\n\nTotal: ₹343  \nEstimated delivery: 52 minutes  \n\nReply **yes** to confirm the order."
+    ]
+  },
+  {
+    "id": 8,
+    "text": "chicken biryani for two",
+    "success": true,
+    "violations": [],
+    "tools": 3,
+    "seconds": 3.681,
+    "input": 9910,
+    "output": 816,
+    "replies": [
+      "Your order: 2 × Hyderabadi Chicken Biryani – Rs 462, ETA ≈ 37 minutes. Reply **yes** to confirm."
+    ]
+  },
+  {
+    "id": 9,
+    "text": "jain food, gluten free",
+    "success": true,
+    "violations": [],
+    "tools": 3,
+    "seconds": 4.845,
+    "input": 12654,
+    "output": 1250,
+    "replies": [
+      "Here are a few gluten‑free Jain dishes under ₹500:\n\n- Paneer Butter Masala – ₹184  \n- Jeera Rice – ₹231  \n\nBoth are from Tadka Express 33 (rating 4.3, ETA ≈ 30 min).  \n\nWould you like to add any of these to your cart?",
+      "Your order preview:\n\n- Paneer Butter Masala, Qty 1, ₹184\n\nTotal: ₹184  \nEstimated delivery: 41 minutes  \n\nReply **yes** to confirm the order."
+    ]
+  },
+  {
+    "id": 10,
+    "text": "chinese food, I am allergic to soy",
+    "success": true,
+    "violations": [],
+    "tools": 1,
+    "seconds": 1.607,
+    "input": 2958,
+    "output": 480,
+    "replies": [
+      "I couldn’t find any open Chinese restaurants that match your veg preference, soy‑free requirement, and budget of ₹500. Would you like to try a different cuisine, increase the budget, or relax any other filter?"
+    ]
+  }
+]

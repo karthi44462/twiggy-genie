@@ -35,7 +35,7 @@ export function createServer(user: User) {
       "Find dishes from restaurants that are open now in the user's city. The user's diet and " +
       "allergens are always applied. Pass any extra allergy the user mentions in exclude_allergens.",
     inputSchema: {
-      query: z.string().optional().describe("Part of a dish name"),
+      query: z.string().optional().describe("A word from a dish name, such as dosa. Never words like light, healthy or lunch."),
       cuisine: z.string().optional(),
       veg_only: z.boolean().optional(),
       max_price: z.number().int().positive().optional().describe("Price per dish in rupees"),
@@ -114,3 +114,4 @@ export function createServer(user: User) {
 
   return server;
 }
+
